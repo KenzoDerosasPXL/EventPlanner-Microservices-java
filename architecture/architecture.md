@@ -1,5 +1,8 @@
 # Architecture
 
-:heavy_check_mark:_(COMMENT) Add a description of the architecture of your application and create a diagram like the one below. Link to the diagram in this document._
+:heavy_check_mark: _(COMMENT) Add a description of the architecture of your application and create a diagram like the one below. Link to the diagram in this document._
 
-[Source](<img width="1257" height="667" alt="image" src="https://github.com/user-attachments/assets/9b028a10-e702-4668-a1d0-2f61880cf253" />)
+![EventPlanner Architecture](<img width="1257" height="667" alt="image" src="https://github.com/user-attachments/assets/d9b912ca-fb44-47d2-9726-eb26c50c4a97" />
+)
+
+[Source](https://github.com/username/repo)
