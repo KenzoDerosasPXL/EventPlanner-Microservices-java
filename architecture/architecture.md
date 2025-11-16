@@ -8,7 +8,7 @@ This diagram illustrates the architecture of the **EventPlanner** application. T
 
 - **Angular Web App (SPA)**: Handles the user interface and interacts with backend services via REST. Uses an AuthService to manage user roles locally.
 
-- **API Gateway (optional)**: Routes REST requests from the frontend to the appropriate microservices. Can also provide central logging, authentication, or request aggregation if needed.
+- **API Gateway **: Routes REST requests from the frontend to the appropriate microservices. Can also provide central logging, authentication, or request aggregation if needed.
 
 - **EventService**: Manages events (create, update, cancel, list). Publishes important events (`EventCreated`, `EventUpdated`, `EventCancelled`) to the Event Bus. Owns its own database for event data.
 
