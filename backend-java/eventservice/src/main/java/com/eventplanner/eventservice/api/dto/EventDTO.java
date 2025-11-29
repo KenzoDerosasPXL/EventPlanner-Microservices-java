@@ -9,18 +9,26 @@ public class EventDTO {
     private String description;
     private LocalDateTime date;
     private String location;
-    private int capacity;
+    private Integer capacity;     // changed from int
     private String organizer;
-    private boolean cancelled;
+    private Boolean cancelled;    // changed from boolean
 
-    public EventDTO() {
+    public EventDTO() {}
 
+    // Optional constructor
+    public EventDTO(Long id, String title, String description, LocalDateTime date,
+                    String location, Integer capacity, String organizer, Boolean cancelled) {
+        this.id = id;
+        this.title = title;
+        this.description = description;
+        this.date = date;
+        this.location = location;
+        this.capacity = capacity;
+        this.organizer = organizer;
+        this.cancelled = cancelled;
     }
 
-    public EventDTO(long l, String t, String d, LocalDateTime now, String l1, int i, String o, boolean b) {
-    }
-
-    // Getters & setters
+    // Getters & Setters
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 
@@ -36,12 +44,13 @@ public class EventDTO {
     public String getLocation() { return location; }
     public void setLocation(String location) { this.location = location; }
 
-    public int getCapacity() { return capacity; }
-    public void setCapacity(int capacity) { this.capacity = capacity; }
+    public Integer getCapacity() { return capacity; }
+    public void setCapacity(Integer capacity) { this.capacity = capacity; }
 
     public String getOrganizer() { return organizer; }
     public void setOrganizer(String organizer) { this.organizer = organizer; }
 
-    public boolean isCancelled() { return cancelled; }
-    public void setCancelled(boolean cancelled) { this.cancelled = cancelled; }
+    public Boolean getCancelled() { return cancelled; }
+    public void setCancelled(Boolean cancelled) { this.cancelled = cancelled; }
 }
+

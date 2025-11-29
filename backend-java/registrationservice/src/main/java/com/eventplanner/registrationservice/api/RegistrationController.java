@@ -1,4 +1,53 @@
 package com.eventplanner.registrationservice.api;
 
+import com.eventplanner.registrationservice.api.dto.RegistrationDTO;
+import com.eventplanner.registrationservice.api.request.RegistrationRequest;
+import com.eventplanner.registrationservice.service.RegistrationService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/registrations")
 public class RegistrationController {
+
+    private final RegistrationService service;
+
+    public RegistrationController(RegistrationService service) {
+        this.service = service;
+    }
+
+    @PostMapping
+    public ResponseEntity<RegistrationDTO> createRegistration(@Valid @RequestBody RegistrationRequest request) {
+        RegistrationDTO dto = service.createRegistration(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(dto);
+    }
+
+    @GetMapping
+    public ResponseEntity<List<RegistrationDTO>> getAllRegistrations() {
+        List<RegistrationDTO> registrations = service.getAllRegistrations();
+        return ResponseEntity.ok(registrations);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<RegistrationDTO> getRegistrationById(@PathVariable Long id) {
+        RegistrationDTO dto = service.getRegistrationById(id);
+        return ResponseEntity.ok(dto);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<RegistrationDTO> updateRegistration(
+            @PathVariable Long id, @Valid @RequestBody RegistrationRequest request) {
+        RegistrationDTO dto = service.updateRegistration(id, request);
+        return ResponseEntity.ok(dto);
+    }
+
+    @PatchMapping("/{id}/cancel")
+    public ResponseEntity<Void> cancelRegistration(@PathVariable Long id) {
+        service.cancelRegistration(id);
+        return ResponseEntity.noContent().build();
+    }
 }

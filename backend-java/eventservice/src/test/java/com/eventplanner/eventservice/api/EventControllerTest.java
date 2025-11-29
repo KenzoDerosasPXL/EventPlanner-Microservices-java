@@ -114,13 +114,12 @@ class EventControllerTest {
     }
 
     @Test
-    void deleteEvent_ShouldReturnOk() throws Exception {
+    void cancelEvent_ShouldReturnNoContent() throws Exception {
+        // no need to mock return value since the method is void
+        doNothing().when(eventService).cancelEvent(1L);
 
-        when(eventService.cancelEvent(1L))
-                .thenReturn(new EventDTO(1L, "T", "D", LocalDateTime.now(), "L", 10, "O", true));
-
-        mockMvc.perform(delete("/api/events/1"))
-                .andExpect(status().isOk());
+        mockMvc.perform(patch("/api/events/1/cancel"))
+                .andExpect(status().isNoContent()); // 204 No Content
 
         verify(eventService, times(1)).cancelEvent(1L);
     }

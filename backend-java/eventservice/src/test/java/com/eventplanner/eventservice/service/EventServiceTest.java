@@ -151,16 +151,14 @@ class EventServiceTest {
         existing.setId(1L);
         existing.setCancelled(false);
 
-        Event savedEvent = new Event();
-        savedEvent.setId(1L);
-        savedEvent.setCancelled(true);
-
         when(repository.findById(1L)).thenReturn(Optional.of(existing));
-        when(repository.save(any(Event.class))).thenReturn(savedEvent);
+        when(repository.save(any(Event.class))).thenReturn(existing);
 
-        EventDTO dto = eventService.cancelEvent(1L);
+        // Call the method (no return value)
+        eventService.cancelEvent(1L);
 
-        assertThat(dto.isCancelled()).isTrue();
+        // Verify that cancelled was set and save was called
+        assertThat(existing.getCancelled()).isTrue();
 
         verify(repository, times(1)).findById(1L);
         verify(repository, times(1)).save(existing);

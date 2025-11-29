@@ -1,4 +1,4 @@
-package com.eventplanner.reviewservice;
+package com.eventplanner.FeedbackService;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;

@@ -4,7 +4,9 @@ import com.eventplanner.eventservice.api.dto.EventDTO;
 import com.eventplanner.eventservice.api.request.EventRequest;
 import com.eventplanner.eventservice.domain.Event;
 import com.eventplanner.eventservice.repository.EventRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -62,7 +64,7 @@ public class EventService {
     public EventDTO getEventById(Long id) {
         return repository.findById(id)
                 .map(this::mapEventToDTO)
-                .orElseThrow(() -> new RuntimeException("Event not found"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Event not found"));
     }
 
     // Update
@@ -82,13 +84,11 @@ public class EventService {
     }
 
     // Cancel
-    public EventDTO cancelEvent(Long id) {
-        return repository.findById(id)
-                .map(event -> {
-                    event.setCancelled(true);
-                    Event saved = repository.save(event);
-                    return mapEventToDTO(saved);
-                })
-                .orElseThrow(() -> new RuntimeException("Event not found"));
+    public void cancelEvent(Long id) {
+        Event event = repository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Event not found"));
+
+        event.setCancelled(true);
+        repository.save(event);
     }
 }

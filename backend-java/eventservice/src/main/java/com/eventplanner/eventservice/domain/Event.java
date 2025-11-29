@@ -45,4 +45,8 @@ public class Event {
 
     public boolean isCancelled() { return cancelled; }
     public void setCancelled(boolean cancelled) { this.cancelled = cancelled; }
+
+    public boolean getCancelled() {
+        return cancelled;
+    }
 }
