@@ -1,6 +1,9 @@
 package com.eventplanner.eventservice.service;
 
 import com.eventplanner.eventservice.api.dto.EventDTO;
+import com.eventplanner.eventservice.api.event.EventCancelled;
+import com.eventplanner.eventservice.api.event.EventCreated;
+import com.eventplanner.eventservice.api.event.EventUpdated;
 import com.eventplanner.eventservice.api.request.EventRequest;
 import com.eventplanner.eventservice.domain.Event;
 import com.eventplanner.eventservice.repository.EventRepository;
@@ -15,9 +18,11 @@ import java.util.stream.Collectors;
 public class EventService {
 
     private final EventRepository repository;
+    private final EventPublisher publisher;
 
-    public EventService(EventRepository repository) {
+    public EventService(EventRepository repository, EventPublisher publisher) {
         this.repository = repository;
+        this.publisher = publisher;
     }
 
     // Mapping van Request naar Entity
@@ -50,6 +55,10 @@ public class EventService {
     public EventDTO createEvent(EventRequest request) {
         Event event = mapRequestToEvent(request);
         Event saved = repository.save(event);
+
+        // Publish event-created
+        publisher.publishEventCreated(new EventCreated(saved.getId(), saved.getCapacity()));
+
         return mapEventToDTO(saved);
     }
 
@@ -78,17 +87,26 @@ public class EventService {
                     event.setCapacity(request.getCapacity());
                     event.setOrganizer(request.getOrganizer());
                     Event saved = repository.save(event);
+
+                    // Publish event-updated
+                    publisher.publishEventUpdated(new EventUpdated(saved.getId(), saved.getCapacity()));
+
                     return mapEventToDTO(saved);
                 })
                 .orElseThrow(() -> new RuntimeException("Event not found"));
     }
 
     // Cancel
-    public void cancelEvent(Long id) {
+    public EventDTO cancelEvent(Long id) {
         Event event = repository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Event not found"));
 
         event.setCancelled(true);
-        repository.save(event);
+        Event saved = repository.save(event);
+
+        // Publish event-cancelled
+        publisher.publishEventCancelled(new EventCancelled(saved.getId()));
+
+        return mapEventToDTO(saved);
     }
 }

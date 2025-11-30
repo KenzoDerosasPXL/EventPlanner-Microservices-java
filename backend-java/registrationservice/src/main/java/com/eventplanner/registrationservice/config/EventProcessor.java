@@ -1,28 +1,34 @@
 package com.eventplanner.registrationservice.config;
 
-import com.eventplanner.registrationservice.api.dto.EventMessage;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import com.eventplanner.eventservice.api.event.EventCancelled;
+import com.eventplanner.eventservice.api.event.EventCreated;
+import com.eventplanner.eventservice.api.event.EventUpdated;
+import com.eventplanner.registrationservice.service.EventSnapshotService;
+import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 
 @Component
 public class EventProcessor {
 
-    private static final Logger logger = LoggerFactory.getLogger(EventProcessor.class);
+    private final EventSnapshotService snapshotService;
 
-    // Simulate a listener method
-    public void handleEvent(EventMessage eventMessage) {
-        logger.info("Received event: {}", eventMessage);
+    public EventProcessor(EventSnapshotService snapshotService) {
+        this.snapshotService = snapshotService;
+    }
 
-        switch (eventMessage.getType()) {
-            case "EVENT_CANCELLED":
-                // TODO: cancel registrations for this event
-                logger.warn("Event {} cancelled, handle registrations", eventMessage.getEventId());
-                break;
-            case "EVENT_CAPACITY_UPDATED":
-                // TODO: check if registrations exceed capacity
-                logger.info("Event {} capacity updated", eventMessage.getEventId());
-                break;
-        }
+    @KafkaListener(topics = "event-created")
+    public void onEventCreated(EventCreated msg) {
+        snapshotService.updateSnapshot(msg.getEventId(), msg.getCapacity(), false);
+    }
+
+    @KafkaListener(topics = "event-updated")
+    public void onEventUpdated(EventUpdated msg) {
+        snapshotService.updateSnapshot(msg.getEventId(), msg.getCapacity(), false);
+    }
+
+    @KafkaListener(topics = "event-cancelled")
+    public void onEventCancelled(EventCancelled msg) {
+        snapshotService.markCancelled(msg.getEventId());
     }
 }
+

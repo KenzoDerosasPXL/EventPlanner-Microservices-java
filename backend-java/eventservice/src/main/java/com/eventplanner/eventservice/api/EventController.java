@@ -50,7 +50,7 @@ public class EventController {
     }
 
     @PatchMapping("/{id}/cancel")
-    public ResponseEntity<Void> cancelEvent(@PathVariable Long id) {
+    public ResponseEntity<EventDTO> cancelEvent(@PathVariable Long id) {
         service.cancelEvent(id);
         return ResponseEntity.noContent().build();
     }

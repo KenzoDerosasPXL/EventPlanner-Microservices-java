@@ -4,6 +4,7 @@ import com.eventplanner.eventservice.api.dto.EventDTO;
 import com.eventplanner.registrationservice.api.dto.RegistrationDTO;
 import com.eventplanner.registrationservice.api.request.RegistrationRequest;
 import com.eventplanner.registrationservice.config.EventClient;
+import com.eventplanner.registrationservice.domain.EventSnapshot;
 import com.eventplanner.registrationservice.domain.Registration;
 import com.eventplanner.registrationservice.exception.RegistrationNotFoundException;
 import com.eventplanner.registrationservice.repository.RegistrationRepository;
@@ -19,12 +20,14 @@ import java.util.stream.Collectors;
 @Service
 public class RegistrationService {
 
-    private final RegistrationRepository repository;
+    private final EventSnapshotService snapshotService;
+    private final RegistrationRepository registrationRepository;
     private final EventClient eventClient;
 
-    public RegistrationService(RegistrationRepository repository, EventClient eventClient) {
-        this.repository = repository;
+    public RegistrationService(RegistrationRepository repository, EventClient eventClient, EventSnapshotService snapshotService) {
+        this.registrationRepository = repository;
         this.eventClient = eventClient;
+        this.snapshotService = snapshotService;
     }
 
     private Registration mapRequestToEntity(RegistrationRequest request) {
@@ -52,7 +55,7 @@ public class RegistrationService {
     }
 
     public RegistrationDTO createRegistration(RegistrationRequest request) {
-        if (repository.existsByEmailAndEventIdAndCanceledFalse(request.getEmail(), request.getEventId())) {
+        if (registrationRepository.existsByEmailAndEventIdAndCanceledFalse(request.getEmail(), request.getEventId())) {
             throw new IllegalArgumentException("Email already registered for this event");
         }
         // Check event
@@ -68,48 +71,57 @@ public class RegistrationService {
         if (event.getCancelled()) {
             throw new IllegalArgumentException("Cannot register for a cancelled event");
         }
-        if (repository.countByEventIdAndCanceledFalse(event.getId()) >= event.getCapacity()) {
+        if (registrationRepository.countByEventIdAndCanceledFalse(event.getId()) >= event.getCapacity()) {
             throw new IllegalArgumentException("Event is full");
         }
 
         // Create registration
         Registration registration = mapRequestToEntity(request);
-        Registration saved = repository.save(registration);
+        Registration saved = registrationRepository.save(registration);
         return mapEntityToDTO(saved);
     }
 
-
     public List<RegistrationDTO> getAllRegistrations() {
-        return repository.findAll().stream()
+        return registrationRepository.findAll().stream()
                 .map(this::mapEntityToDTO)
                 .collect(Collectors.toList());
     }
 
     public RegistrationDTO getRegistrationById(Long id) {
-        return repository.findById(id)
+        return registrationRepository.findById(id)
                 .map(this::mapEntityToDTO)
                 .orElseThrow(() -> new RegistrationNotFoundException(id));
     }
 
     public RegistrationDTO updateRegistration(Long id, RegistrationRequest request) {
-        return repository.findById(id)
+        return registrationRepository.findById(id)
                 .map(registration -> {
                     registration.setFirstName(request.getFirstName());
                     registration.setLastName(request.getLastName());
                     registration.setEmail(request.getEmail());
                     registration.setComment(request.getComment());
                     registration.setRegisteredAt(request.getRegisteredAt() != null ? request.getRegisteredAt() : LocalDateTime.now());
-                    Registration saved = repository.save(registration);
+                    Registration saved = registrationRepository.save(registration);
                     return mapEntityToDTO(saved);
                 })
                 .orElseThrow(() -> new RegistrationNotFoundException(id));
     }
 
     public void cancelRegistration(Long id) {
-        Registration registration = repository.findById(id)
+        Registration registration = registrationRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Registration not found"));
 
-        registration.setCanceled(true); // mark as canceled
-        repository.save(registration);  // save the updated entity
+        registration.setCanceled(true);
+        registrationRepository.save(registration);
+    }
+
+    public int getAvailableSeats(Long eventId) {
+        EventSnapshot snapshot = snapshotService.get(eventId);
+        if (snapshot == null || snapshot.isCancelled()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Event not found or cancelled");
+        }
+
+        long booked = registrationRepository.countByEventIdAndCanceledFalse(eventId);
+        return snapshot.getCapacity() - (int) booked;
     }
 }

@@ -50,4 +50,11 @@ public class RegistrationController {
         service.cancelRegistration(id);
         return ResponseEntity.noContent().build();
     }
+
+    @GetMapping("/events/{id}/available-seats")
+    public ResponseEntity<Integer> getAvailableSeats(@PathVariable Long id) {
+        int seats = service.getAvailableSeats(id);
+        return ResponseEntity.ok(seats);
+    }
+
 }
