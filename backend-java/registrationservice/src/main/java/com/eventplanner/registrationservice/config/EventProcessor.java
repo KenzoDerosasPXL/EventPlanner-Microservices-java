@@ -1,8 +1,8 @@
 package com.eventplanner.registrationservice.config;
 
-import com.eventplanner.eventservice.api.event.EventCancelled;
-import com.eventplanner.eventservice.api.event.EventCreated;
-import com.eventplanner.eventservice.api.event.EventUpdated;
+import com.eventplanner.common.EventCancelled;
+import com.eventplanner.common.EventCreated;
+import com.eventplanner.common.EventUpdated;
 import com.eventplanner.registrationservice.service.EventSnapshotService;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;

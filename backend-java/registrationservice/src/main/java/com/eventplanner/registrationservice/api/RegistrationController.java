@@ -20,24 +20,28 @@ public class RegistrationController {
         this.service = service;
     }
 
+    //US4
     @PostMapping
     public ResponseEntity<RegistrationDTO> createRegistration(@Valid @RequestBody RegistrationRequest request) {
         RegistrationDTO dto = service.createRegistration(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(dto);
     }
 
+    //Not required
     @GetMapping
     public ResponseEntity<List<RegistrationDTO>> getAllRegistrations() {
         List<RegistrationDTO> registrations = service.getAllRegistrations();
         return ResponseEntity.ok(registrations);
     }
 
+    //Not required
     @GetMapping("/{id}")
     public ResponseEntity<RegistrationDTO> getRegistrationById(@PathVariable Long id) {
         RegistrationDTO dto = service.getRegistrationById(id);
         return ResponseEntity.ok(dto);
     }
 
+    //Not required
     @PutMapping("/{id}")
     public ResponseEntity<RegistrationDTO> updateRegistration(
             @PathVariable Long id, @Valid @RequestBody RegistrationRequest request) {
@@ -45,16 +49,17 @@ public class RegistrationController {
         return ResponseEntity.ok(dto);
     }
 
+    //US5
     @PatchMapping("/{id}/cancel")
     public ResponseEntity<Void> cancelRegistration(@PathVariable Long id) {
         service.cancelRegistration(id);
         return ResponseEntity.noContent().build();
     }
 
+    //US6
     @GetMapping("/events/{id}/available-seats")
     public ResponseEntity<Integer> getAvailableSeats(@PathVariable Long id) {
         int seats = service.getAvailableSeats(id);
         return ResponseEntity.ok(seats);
     }
-
 }

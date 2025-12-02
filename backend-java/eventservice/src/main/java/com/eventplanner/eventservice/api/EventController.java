@@ -2,7 +2,6 @@ package com.eventplanner.eventservice.api;
 
 import com.eventplanner.eventservice.api.dto.EventDTO;
 import com.eventplanner.eventservice.api.request.EventRequest;
-import com.eventplanner.eventservice.domain.Event;
 import com.eventplanner.eventservice.service.EventService;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
@@ -25,6 +24,7 @@ public class EventController {
         this.service = service;
     }
 
+    //US1
     @PostMapping
     public ResponseEntity<EventDTO> createEvent(@Valid @RequestBody EventRequest request) {
         logger.info("Creating new event: {}", request.getTitle());
@@ -32,6 +32,7 @@ public class EventController {
         return ResponseEntity.status(HttpStatus.CREATED).body(dto);
     }
 
+    //US3
     @GetMapping
     public ResponseEntity<List<EventDTO>> getAllEvents() {
         return ResponseEntity.ok(service.getAllEvents());
@@ -43,12 +44,14 @@ public class EventController {
         return ResponseEntity.ok(service.getEventById(id));
     }
 
+    //US2
     @PutMapping("/{id}")
     public ResponseEntity<EventDTO> updateEvent(@PathVariable Long id,
                                                 @Valid @RequestBody EventRequest request) {
         return ResponseEntity.ok(service.updateEvent(id, request));
     }
 
+    //US2
     @PatchMapping("/{id}/cancel")
     public ResponseEntity<EventDTO> cancelEvent(@PathVariable Long id) {
         service.cancelEvent(id);

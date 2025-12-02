@@ -1,8 +1,8 @@
 package com.eventplanner.eventservice.service;
 
-import com.eventplanner.eventservice.api.event.EventCancelled;
-import com.eventplanner.eventservice.api.event.EventCreated;
-import com.eventplanner.eventservice.api.event.EventUpdated;
+import com.eventplanner.common.EventCreated;
+import com.eventplanner.common.EventCancelled;
+import com.eventplanner.common.EventUpdated;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 
