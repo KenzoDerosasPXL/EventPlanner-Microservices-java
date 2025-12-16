@@ -1,0 +1,61 @@
+server:
+  port: 8084
+
+spring:
+  cloud:
+    gateway:
+      globalcors:
+        add-to-simple-url-handler-mapping: true
+        cors-configurations:
+          '[/**]':
+            allowedOrigins:
+            - "http://localhost:4200"
+            allowedMethods:
+            - "*"
+            allowedHeaders:
+            - "*"
+            allowCredentials: true
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+      routes:
+        # Event Service
+        - id: eventservice
+          uri: lb://eventservice
+          predicates:
+            - Path=/event/**   # browser hits /event/...
+          filters:
+            - RewritePath=/event/(?<path>.*), /$\{path}
+
+        # Feedback Service
+        - id: feedbackservice
+          uri: lb://feedbackservice
+          predicates:
+            - Path=/feedback/**
+          filters:
+            - RewritePath=/feedback/(?<path>.*), /$\{path}
+
+        # Registration Service
+        - id: registrationservice
+          uri: lb://registrationservice
+          predicates:
+            - Path=/registration/**
+          filters:
+            - RewritePath=/registration/(?<path>.*), /$\{path}
+
+eureka:
+  client:
+    serviceUrl:
+      defaultZone: http://localhost:8061/eureka/
+
+logging:
+  level:
+    root: INFO
+
+  file:
+    name: gateway-service/logs/gateway-service.log
+
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
