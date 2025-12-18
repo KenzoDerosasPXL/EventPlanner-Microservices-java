@@ -1,6 +1,7 @@
 package com.eventplanner.registrationservice.api;
 
 import com.eventplanner.registrationservice.api.dto.RegistrationDTO;
+import com.eventplanner.registrationservice.api.dto.RegistrationStatusDTO;
 import com.eventplanner.registrationservice.api.request.RegistrationRequest;
 import com.eventplanner.registrationservice.service.RegistrationService;
 import jakarta.validation.Valid;
@@ -9,6 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/registrations")
@@ -61,5 +63,15 @@ public class RegistrationController {
     public ResponseEntity<Integer> getAvailableSeats(@PathVariable Long id) {
         int seats = service.getAvailableSeats(id);
         return ResponseEntity.ok(seats);
+    }
+
+    @GetMapping("/events/{eventId}/registration-status")
+    public ResponseEntity<RegistrationStatusDTO> getRegistrationStatus(
+            @PathVariable Long eventId,
+            @RequestParam String email) {
+
+        return ResponseEntity.ok(
+                service.getRegistrationStatus(eventId, email)
+        );
     }
 }

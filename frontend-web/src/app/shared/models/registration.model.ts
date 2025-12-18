@@ -1,6 +1,9 @@
 export interface Registration {
   id: number;
   eventId: number;
-  attendeeName: string;
-  cancelled: boolean;
+  firstName: string;
+  lastName: string;
+  email: string;
+  registeredAt: string;
+  canceled: boolean;
 }

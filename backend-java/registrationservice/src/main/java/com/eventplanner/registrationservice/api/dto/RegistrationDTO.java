@@ -9,20 +9,19 @@ public class RegistrationDTO {
     private String lastName;
     private String email;
     private LocalDateTime registeredAt;
-    private String comment;
     private Long eventId;
     private boolean canceled = false;
 
 
     public RegistrationDTO() {}
 
-    public RegistrationDTO(Long id, String firstName, String lastName, String email, LocalDateTime registeredAt, String comment, Long eventId, boolean canceled) {
+    public RegistrationDTO(Long id, String firstName, String lastName, String email, LocalDateTime registeredAt, Long eventId, boolean canceled) {
         this.id = id;
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
         this.registeredAt = registeredAt;
-        this.comment = comment;
+
         this.eventId = eventId;
         this.canceled = canceled;
     }
@@ -42,9 +41,6 @@ public class RegistrationDTO {
 
     public LocalDateTime getRegisteredAt() { return registeredAt; }
     public void setRegisteredAt(LocalDateTime registeredAt) { this.registeredAt = registeredAt; }
-
-    public String getComment() { return comment; }
-    public void setComment(String comment) { this.comment = comment; }
 
     public Long getEventId() { return eventId; }
     public void setEventId(Long eventId) { this.eventId = eventId; }

@@ -23,9 +23,6 @@ public class Registration {
     @Column(nullable = false)
     private LocalDateTime registeredAt;
 
-    @Column
-    private String comment;
-
     private Long eventId;
 
     private boolean canceled = false;
@@ -34,12 +31,11 @@ public class Registration {
     public Registration() {}
 
     // Full constructor for convenience
-    public Registration(String firstName, String lastName, String email, LocalDateTime registeredAt, String comment) {
+    public Registration(String firstName, String lastName, String email, LocalDateTime registeredAt) {
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
         this.registeredAt = registeredAt;
-        this.comment = comment;
     }
 
     // Getters and setters
@@ -81,14 +77,6 @@ public class Registration {
 
     public void setRegisteredAt(LocalDateTime registeredAt) {
         this.registeredAt = registeredAt;
-    }
-
-    public String getComment() {
-        return comment;
-    }
-
-    public void setComment(String comment) {
-        this.comment = comment;
     }
 
     public Long getEventId() { return eventId; }

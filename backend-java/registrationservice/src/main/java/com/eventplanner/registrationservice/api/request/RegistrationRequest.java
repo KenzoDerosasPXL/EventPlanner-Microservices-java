@@ -15,8 +15,6 @@ public class RegistrationRequest {
     @NotEmpty(message = "Email is required")
     private String email;
 
-    private String comment;
-
     private LocalDateTime registeredAt;
 
     @NotNull(message = "Event ID is required")
@@ -36,9 +34,6 @@ public class RegistrationRequest {
 
     public String getEmail() { return email; }
     public void setEmail(String email) { this.email = email; }
-
-    public String getComment() { return comment; }
-    public void setComment(String comment) { this.comment = comment; }
 
     public LocalDateTime getRegisteredAt() { return registeredAt; }
     public void setRegisteredAt(LocalDateTime registeredAt) { this.registeredAt = registeredAt; }

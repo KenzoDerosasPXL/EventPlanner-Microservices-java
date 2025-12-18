@@ -1,16 +1,25 @@
 import { Component, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import {ActivatedRoute, Router, RouterLink} from '@angular/router';
+import { CommonModule, DatePipe } from '@angular/common';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { EventService } from '../../../core/services/event.service';
 import { Event } from '../../../shared/models/event.model';
-import { AsyncPipe, DatePipe } from '@angular/common';
+import { AsyncPipe } from '@angular/common';
 import { Observable, switchMap } from 'rxjs';
-import {AuthService} from '../../../core/auth/auth.service';
+import { AuthService } from '../../../core/auth/auth.service';
+import { EventRegistrationComponent } from '../event-registration/event-registration.component';
+import { EventFeedbackComponent } from '../event-feedback/event-feedback.component';
 
 @Component({
   standalone: true,
   selector: 'app-event-detail',
-  imports: [CommonModule, AsyncPipe, DatePipe, RouterLink],
+  imports: [
+    CommonModule,
+    AsyncPipe,
+    DatePipe,
+    RouterLink,
+    EventRegistrationComponent,
+    EventFeedbackComponent,
+  ],
   template: `
     <div class="max-w-3xl mx-auto py-8 px-4">
       <a
@@ -95,9 +104,9 @@ import {AuthService} from '../../../core/auth/auth.service';
             </p>
           </div>
 
-          <!-- Actions (only for ORGANISATOR) -->
+          <!-- Organizer actions (edit / cancel event) -->
           @if (auth.role() === 'ORGANISATOR' && !event.cancelled) {
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-3 mb-4">
               <button
                 type="button"
                 (click)="onEdit(event.id)"
@@ -108,12 +117,35 @@ import {AuthService} from '../../../core/auth/auth.service';
 
               <button
                 type="button"
-                (click)="onCancel(event.id)"
+                (click)="onCancelEvent(event.id)"
                 class="inline-flex items-center rounded-md bg-red-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-red-500"
               >
                 Cancel event
               </button>
             </div>
+          }
+
+          <!-- Registration (separate component, only for MEDEWERKER and active events) -->
+          @if (auth.role() === 'MEDEWERKER' && !event.cancelled) {
+            <app-event-registration [eventId]="event.id"></app-event-registration>
+          }
+
+          <!-- Feedback (US8: only ORGANISATOR can see all feedback) -->
+          <!-- Feedback -->
+          @if (auth.role() === 'ORGANISATOR') {
+            <!-- US8: organiser can see all feedback, no add form -->
+            <app-event-feedback
+              [eventId]="event.id"
+              [showList]="true"
+              [canAdd]="false"
+            ></app-event-feedback>
+          } @else if (auth.role() === 'MEDEWERKER') {
+            <!-- US7: medewerker can give feedback, but does not see all feedback -->
+            <app-event-feedback
+              [eventId]="event.id"
+              [showList]="false"
+              [canAdd]="true"
+            ></app-event-feedback>
           }
         </div>
       } @else {
@@ -141,12 +173,12 @@ export class EventDetailComponent {
     this.router.navigate(['/events', id, 'edit']);
   }
 
-  onCancel(id: number): void {
+  onCancelEvent(id: number): void {
     if (!confirm('Are you sure you want to cancel this event?')) return;
 
     this.eventService.cancelEvent(id).subscribe({
       next: () => {
-        // Reload route to refresh cancelled status
+        // reload detail after cancel to show updated state
         this.event$ = this.eventService.getEventById(id);
       },
     });

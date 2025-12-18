@@ -2,6 +2,7 @@ package com.eventplanner.registrationservice.service;
 
 import com.eventplanner.eventservice.api.dto.EventDTO;
 import com.eventplanner.registrationservice.api.dto.RegistrationDTO;
+import com.eventplanner.registrationservice.api.dto.RegistrationStatusDTO;
 import com.eventplanner.registrationservice.api.request.RegistrationRequest;
 import com.eventplanner.registrationservice.config.EventClient;
 import com.eventplanner.registrationservice.domain.EventSnapshot;
@@ -35,7 +36,6 @@ public class RegistrationService {
         registration.setFirstName(request.getFirstName());
         registration.setLastName(request.getLastName());
         registration.setEmail(request.getEmail());
-        registration.setComment(request.getComment());
         registration.setRegisteredAt(request.getRegisteredAt() != null ? request.getRegisteredAt() : LocalDateTime.now());
         registration.setEventId(request.getEventId());
         return registration;
@@ -48,7 +48,6 @@ public class RegistrationService {
                 registration.getLastName(),
                 registration.getEmail(),
                 registration.getRegisteredAt(),
-                registration.getComment(),
                 registration.getEventId(),
                 registration.isCanceled()
         );
@@ -99,7 +98,6 @@ public class RegistrationService {
                     registration.setFirstName(request.getFirstName());
                     registration.setLastName(request.getLastName());
                     registration.setEmail(request.getEmail());
-                    registration.setComment(request.getComment());
                     registration.setRegisteredAt(request.getRegisteredAt() != null ? request.getRegisteredAt() : LocalDateTime.now());
                     Registration saved = registrationRepository.save(registration);
                     return mapEntityToDTO(saved);
@@ -123,5 +121,13 @@ public class RegistrationService {
 
         long booked = registrationRepository.countByEventIdAndCanceledFalse(eventId);
         return snapshot.getCapacity() - (int) booked;
+    }
+
+    public RegistrationStatusDTO getRegistrationStatus(Long eventId, String email) {
+
+        return registrationRepository
+                .findByEventIdAndEmailIgnoreCaseAndCanceledFalse(eventId, email)
+                .map(reg -> new RegistrationStatusDTO(true, reg.getId()))
+                .orElse(new RegistrationStatusDTO(false, null));
     }
 }
