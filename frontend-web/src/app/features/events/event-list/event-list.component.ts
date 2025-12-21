@@ -4,6 +4,7 @@ import { Event } from '../../../shared/models/event.model';
 import { AsyncPipe, DatePipe} from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
+import {AuthService} from '../../../core/auth/auth.service';
 
 @Component({
   standalone: true,
@@ -13,6 +14,7 @@ import { Observable } from 'rxjs';
 })
 export class EventListComponent {
   private readonly eventService = inject(EventService);
+  readonly auth = inject(AuthService);
 
   events$: Observable<Event[]> = this.eventService.getEvents();
 }

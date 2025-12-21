@@ -24,7 +24,7 @@ describe('EventDetailComponent', () => {
     id: 1,
     title: 'Test Event',
     description: 'Test description',
-    date: '2025-01-01T10:00:00Z',
+    date: '2026-01-01T10:00:00Z',
     location: 'Room A',
     capacity: 10,
     organizer: 'Org',

@@ -1,12 +1,15 @@
 <div class="max-w-5xl mx-auto py-8 px-4">
   <div class="flex items-center justify-between mb-6">
     <h2 class="text-3xl font-bold text-slate-800">Events</h2>
-    <a
-      routerLink="/events/new"
-      class="inline-flex items-center rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
-    >
-      + New event
-    </a>
+
+    @if (auth.role() === 'ORGANISATOR') {
+      <a
+        routerLink="/events/new"
+        class="inline-flex items-center rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
+      >
+        + New event
+      </a>
+    }
   </div>
 
   @if (events$ | async; as events) {

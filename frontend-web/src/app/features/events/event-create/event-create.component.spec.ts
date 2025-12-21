@@ -14,7 +14,7 @@ describe('EventCreateComponent', () => {
     id: 1,
     title: 'New Event',
     description: 'Some description',
-    date: '2025-01-01T10:00:00.000Z',
+    date: '2026-01-01T10:00:00.000Z',
     location: 'Room A',
     capacity: 10,
     organizer: 'Org',
@@ -76,12 +76,39 @@ describe('EventCreateComponent', () => {
     expect(router.navigate).not.toHaveBeenCalled();
   });
 
+  it('should not submit when date is in the past', () => {
+    const fixture = TestBed.createComponent(EventCreateComponent);
+    const comp = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const past = new Date();
+    past.setDate(past.getDate() - 1);
+    const pastLocal = past.toISOString().slice(0, 16); // yyyy-MM-ddTHH:mm
+
+    comp.form.patchValue({
+      title: 'Past Event',
+      description: 'Should be invalid',
+      date: pastLocal,
+      location: 'Room A',
+      capacity: 10,
+      organizer: 'Org',
+    });
+
+    expect(comp.form.invalid).toBeTrue();
+    expect(comp.form.controls.date.errors?.['futureDate']).toBeTrue();
+
+    comp.onSubmit();
+
+    expect(mockEventService.createEvent).not.toHaveBeenCalled();
+    expect(router.navigate).not.toHaveBeenCalled();
+  });
+
   it('should submit valid event and navigate on success', () => {
     const fixture = TestBed.createComponent(EventCreateComponent);
     const comp = fixture.componentInstance;
     fixture.detectChanges();
 
-    const localDateTime = '2025-03-15T14:30'; // datetime-local format
+    const localDateTime = '2026-03-15T14:30'; // datetime-local format
 
     comp.form.patchValue({
       title: 'New Event',

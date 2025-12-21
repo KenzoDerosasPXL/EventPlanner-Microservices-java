@@ -14,7 +14,7 @@ describe('EventEditComponent', () => {
     id: 1,
     title: 'Test Event',
     description: 'Test description',
-    date: '2025-01-01T10:00:00Z',
+    date: '2026-01-01T10:00:00Z',
     location: 'Room A',
     capacity: 10,
     organizer: 'Org',
@@ -84,7 +84,7 @@ describe('EventEditComponent', () => {
     component.form.patchValue({
       title: 'Updated title',
       description: 'Updated desc',
-      date: '2025-02-01T12:00',
+      date: '2026-02-01T12:00',
       location: 'Room B',
       capacity: 20,
       organizer: 'New Org',
@@ -92,7 +92,7 @@ describe('EventEditComponent', () => {
 
     component.onSubmit();
 
-    const expectedIsoDate = new Date('2025-02-01T12:00').toISOString();
+    const expectedIsoDate = new Date('2026-02-01T12:00').toISOString();
 
     expect(mockEventService.updateEvent).toHaveBeenCalledWith(
       1,
