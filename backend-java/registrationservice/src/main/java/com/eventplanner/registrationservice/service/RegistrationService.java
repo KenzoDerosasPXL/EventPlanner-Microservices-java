@@ -1,6 +1,6 @@
 package com.eventplanner.registrationservice.service;
 
-import com.eventplanner.eventservice.api.dto.EventDTO;
+import com.eventplanner.common.EventDTO;
 import com.eventplanner.registrationservice.api.dto.RegistrationDTO;
 import com.eventplanner.registrationservice.api.dto.RegistrationStatusDTO;
 import com.eventplanner.registrationservice.api.request.RegistrationRequest;

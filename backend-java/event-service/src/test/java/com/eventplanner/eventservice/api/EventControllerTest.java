@@ -45,13 +45,11 @@ class EventControllerTest {
         request.setCapacity(50);
         request.setOrganizer("Kenzo");
 
-        // Perform POST request
         mockMvc.perform(MockMvcRequestBuilders.post("/api/events")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(MockMvcResultMatchers.status().isCreated());
 
-        // Verify service was called once
         verify(eventService, times(1)).createEvent(any(EventRequest.class));
     }
 
@@ -67,23 +65,18 @@ class EventControllerTest {
         request.setCapacity(50);
         request.setOrganizer("Kenzo");
 
-        // Perform POST requesty
         mockMvc.perform(MockMvcRequestBuilders.post("/api/events")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(MockMvcResultMatchers.status().isBadRequest())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.title").value("Title is required"));
 
-        // Verify service was called once
         verify(eventService, never()).createEvent(any(EventRequest.class));
     }
 
-
     @Test
     void getAllEvents_ShouldReturnList() throws Exception {
-        // Prepare real DTOs to return
         EventDTO events = new EventDTO();
-
         events.setId(1L);
         events.setTitle("E1");
         events.setDescription("Desc");
@@ -93,11 +86,8 @@ class EventControllerTest {
         events.setCancelled(false);
 
         List<EventDTO> eventsList = List.of(events);
-
-        // Make the mock return these DTOs
         when(eventService.getAllEvents()).thenReturn(eventsList);
 
-        // Perform the request
         mockMvc.perform(get("/api/events")
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
@@ -110,19 +100,78 @@ class EventControllerTest {
                 .andExpect(jsonPath("$[0].organizer").value("Kenzo"))
                 .andExpect(jsonPath("$[0].cancelled").value(false));
 
-        // Verify the service was called
         verify(eventService, times(1)).getAllEvents();
     }
 
     @Test
-    void cancelEvent_ShouldReturnNoContent() throws Exception {
-        // no need to mock return value since the method is void
-        doNothing().when(eventService).cancelEvent(1L);
+    void getEventById_ShouldReturnEvent_WhenFound() throws Exception {
+        Long id = 2L;
+        EventDTO dto = new EventDTO();
+        dto.setId(id);
+        dto.setTitle("Event");
+        dto.setDescription("Desc");
+        dto.setLocation("PXL");
+        dto.setCapacity(30);
+        dto.setOrganizer("Org");
+        dto.setCancelled(false);
 
-        mockMvc.perform(patch("/api/events/1/cancel"))
-                .andExpect(status().isNoContent()); // 204 No Content
+        when(eventService.getEventById(id)).thenReturn(dto);
 
-        verify(eventService, times(1)).cancelEvent(1L);
+        mockMvc.perform(get("/api/events/{id}", id)
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(2L))
+                .andExpect(jsonPath("$.title").value("Event"));
+
+        verify(eventService, times(1)).getEventById(id);
     }
 
+    @Test
+    void updateEvent_ShouldReturnUpdatedEvent() throws Exception {
+        Long id = 3L;
+        LocalDateTime futureDate = LocalDateTime.now().plusDays(5);
+
+        EventRequest request = new EventRequest();
+        request.setTitle("Updated");
+        request.setDescription("NewDesc");
+        request.setDate(futureDate);
+        request.setLocation("NewLoc");
+        request.setCapacity(80);
+        request.setOrganizer("NewOrg");
+
+        EventDTO updatedDto = new EventDTO();
+        updatedDto.setId(id);
+        updatedDto.setTitle("Updated");
+        updatedDto.setDescription("NewDesc");
+        updatedDto.setLocation("NewLoc");
+        updatedDto.setCapacity(80);
+        updatedDto.setOrganizer("NewOrg");
+        updatedDto.setCancelled(false);
+
+        when(eventService.updateEvent(eq(id), any(EventRequest.class))).thenReturn(updatedDto);
+
+        mockMvc.perform(put("/api/events/{id}", id)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(3L))
+                .andExpect(jsonPath("$.title").value("Updated"))
+                .andExpect(jsonPath("$.capacity").value(80));
+
+        verify(eventService, times(1)).updateEvent(eq(id), any(EventRequest.class));
+    }
+
+    @Test
+    void cancelEvent_ShouldReturnNoContent() throws Exception {
+        Long id = 1L;
+        EventDTO dto = new EventDTO();
+        dto.setId(id);
+        dto.setCancelled(true);
+        when(eventService.cancelEvent(id)).thenReturn(dto);
+
+        mockMvc.perform(patch("/api/events/{id}/cancel", id))
+                .andExpect(status().isNoContent()); // 204 No Content
+
+        verify(eventService, times(1)).cancelEvent(id);
+    }
 }

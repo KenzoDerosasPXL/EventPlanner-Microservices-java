@@ -4,173 +4,274 @@ import com.eventplanner.eventservice.api.dto.EventDTO;
 import com.eventplanner.eventservice.api.request.EventRequest;
 import com.eventplanner.eventservice.domain.Event;
 import com.eventplanner.eventservice.repository.EventRepository;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.*;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+
 import java.time.LocalDateTime;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import com.eventplanner.common.EventCancelled;
+import com.eventplanner.common.EventCreated;
+import com.eventplanner.common.EventUpdated;
+import static org.assertj.core.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
+@ExtendWith(MockitoExtension.class)
 class EventServiceTest {
 
     @Mock
-    private EventRepository repository;
+    private EventRepository eventRepository;
+
+    @Mock
+    private EventPublisher eventPublisher;
 
     @InjectMocks
     private EventService eventService;
 
-    @BeforeEach
-    void setUp() {
-        MockitoAnnotations.openMocks(this);
-    }
+    // ---------- createEvent ----------
 
     @Test
-    void createEvent_ShouldReturnDTO() {
+    void createEvent_ShouldSaveMapAndPublishCreated() {
+        LocalDateTime date = LocalDateTime.now().plusDays(1);
         EventRequest request = new EventRequest();
         request.setTitle("Title");
         request.setDescription("Desc");
-        request.setDate(LocalDateTime.now().plusDays(1));
+        request.setDate(date);
         request.setLocation("PXL");
         request.setCapacity(50);
         request.setOrganizer("Kenzo");
 
-        Event savedEvent = new Event();
-        savedEvent.setId(1L);
-        savedEvent.setTitle(request.getTitle());
-        savedEvent.setDescription(request.getDescription());
-        savedEvent.setDate(request.getDate());
-        savedEvent.setLocation(request.getLocation());
-        savedEvent.setCapacity(request.getCapacity());
-        savedEvent.setOrganizer(request.getOrganizer());
+        Event saved = new Event();
+        saved.setId(10L);
+        saved.setTitle("Title");
+        saved.setDescription("Desc");
+        saved.setDate(date);
+        saved.setLocation("PXL");
+        saved.setCapacity(50);
+        saved.setOrganizer("Kenzo");
+        saved.setCancelled(false);
 
-        when(repository.save(any(Event.class))).thenReturn(savedEvent);
+        when(eventRepository.save(any(Event.class))).thenReturn(saved);
 
         EventDTO dto = eventService.createEvent(request);
 
-        assertThat(dto).isNotNull();
-        assertThat(dto.getId()).isEqualTo(1L);
-        assertThat(dto.getTitle()).isEqualTo("Title");
+        // Verify repository save
+        ArgumentCaptor<Event> captor = ArgumentCaptor.forClass(Event.class);
+        verify(eventRepository).save(captor.capture());
+        Event toSave = captor.getValue();
 
-        verify(repository, times(1)).save(any(Event.class));
+        assertThat(toSave.getTitle()).isEqualTo("Title");
+        assertThat(toSave.getDescription()).isEqualTo("Desc");
+        assertThat(toSave.getDate()).isEqualTo(date);
+        assertThat(toSave.getLocation()).isEqualTo("PXL");
+        assertThat(toSave.getCapacity()).isEqualTo(50);
+        assertThat(toSave.getOrganizer()).isEqualTo("Kenzo");
+
+        // Verify publisher called with correct eventCreated
+        ArgumentCaptor<EventCreated> createdCaptor = ArgumentCaptor.forClass(EventCreated.class);
+        verify(eventPublisher, times(1)).publishEventCreated(createdCaptor.capture());
+        EventCreated published = createdCaptor.getValue();
+        assertThat(published.getEventId()).isEqualTo(10L);
+        assertThat(published.getCapacity()).isEqualTo(50);
+
+        // Verify DTO mapping
+        assertThat(dto.getId()).isEqualTo(10L);
+        assertThat(dto.getTitle()).isEqualTo("Title");
+        assertThat(dto.getDescription()).isEqualTo("Desc");
+        assertThat(dto.getDate()).isEqualTo(date);
+        assertThat(dto.getLocation()).isEqualTo("PXL");
+        assertThat(dto.getCapacity()).isEqualTo(50);
+        assertThat(dto.getOrganizer()).isEqualTo("Kenzo");
+        assertThat(dto.getCancelled()).isFalse();
+    }
+
+    // ---------- getAllEvents ----------
+
+    @Test
+    void getAllEvents_ShouldReturnMappedDTOs() {
+        Event e = new Event();
+        e.setId(1L);
+        e.setTitle("E1");
+        e.setDescription("Desc");
+        e.setDate(LocalDateTime.now().plusDays(1));
+        e.setLocation("PXL");
+        e.setCapacity(100);
+        e.setOrganizer("Kenzo");
+        e.setCancelled(false);
+
+        when(eventRepository.findAll()).thenReturn(List.of(e));
+
+        List<EventDTO> result = eventService.getAllEvents();
+
+        assertThat(result).hasSize(1);
+        EventDTO dto = result.get(0);
+        assertThat(dto.getId()).isEqualTo(1L);
+        assertThat(dto.getTitle()).isEqualTo("E1");
+        assertThat(dto.getDescription()).isEqualTo("Desc");
+        assertThat(dto.getLocation()).isEqualTo("PXL");
+        assertThat(dto.getCapacity()).isEqualTo(100);
+        assertThat(dto.getOrganizer()).isEqualTo("Kenzo");
+        assertThat(dto.getCancelled()).isFalse();
     }
 
     @Test
-    void getAllEvents_ShouldReturnList() {
-        Event event1 = new Event();
-        event1.setId(1L);
-        event1.setTitle("E1");
+    void getAllEvents_ShouldReturnEmptyList_WhenNoEvents() {
+        when(eventRepository.findAll()).thenReturn(Collections.emptyList());
 
-        Event event2 = new Event();
-        event2.setId(2L);
-        event2.setTitle("E2");
+        List<EventDTO> result = eventService.getAllEvents();
 
-        when(repository.findAll()).thenReturn(List.of(event1, event2));
-
-        List<EventDTO> events = eventService.getAllEvents();
-
-        assertThat(events).hasSize(2);
-        assertThat(events.get(0).getTitle()).isEqualTo("E1");
-        assertThat(events.get(1).getTitle()).isEqualTo("E2");
-
-        verify(repository, times(1)).findAll();
+        assertThat(result).isEmpty();
     }
+
+    // ---------- getEventById ----------
 
     @Test
     void getEventById_ShouldReturnDTO_WhenFound() {
-        Event event = new Event();
-        event.setId(1L);
-        event.setTitle("Title");
+        Event e = new Event();
+        e.setId(2L);
+        e.setTitle("Event");
+        when(eventRepository.findById(2L)).thenReturn(Optional.of(e));
 
-        when(repository.findById(1L)).thenReturn(Optional.of(event));
+        EventDTO dto = eventService.getEventById(2L);
 
-        EventDTO dto = eventService.getEventById(1L);
-
-        assertThat(dto).isNotNull();
-        assertThat(dto.getId()).isEqualTo(1L);
-        assertThat(dto.getTitle()).isEqualTo("Title");
-
-        verify(repository, times(1)).findById(1L);
+        assertThat(dto.getId()).isEqualTo(2L);
+        assertThat(dto.getTitle()).isEqualTo("Event");
     }
 
     @Test
-    void getEventById_ShouldThrow_WhenNotFound() {
-        when(repository.findById(1L)).thenReturn(Optional.empty());
+    void getEventById_ShouldThrowNotFound_WhenMissing() {
+        when(eventRepository.findById(99L)).thenReturn(Optional.empty());
 
-        assertThrows(RuntimeException.class, () -> eventService.getEventById(1L));
-
-        verify(repository, times(1)).findById(1L);
+        assertThatThrownBy(() -> eventService.getEventById(99L))
+                .isInstanceOf(ResponseStatusException.class)
+                .satisfies(ex -> assertThat(((ResponseStatusException) ex).getStatusCode())
+                        .isEqualTo(HttpStatus.NOT_FOUND));
     }
 
+    // ---------- updateEvent ----------
+
     @Test
-    void updateEvent_ShouldReturnUpdatedDTO_WhenFound() {
+    void updateEvent_ShouldUpdateSavePublishUpdated_WhenFound() {
+        Long id = 3L;
         Event existing = new Event();
-        existing.setId(1L);
-        existing.setTitle("Old Title");
+        existing.setId(id);
+        existing.setTitle("Old");
+        existing.setCapacity(10);
 
-        EventRequest request = new EventRequest();
-        request.setTitle("New Title");
-        request.setDescription("Desc");
-        request.setDate(LocalDateTime.now().plusDays(1));
-        request.setLocation("PXL");
-        request.setCapacity(50);
-        request.setOrganizer("Kenzo");
+        when(eventRepository.findById(id)).thenReturn(Optional.of(existing));
 
-        Event savedEvent = new Event();
-        savedEvent.setId(1L);
-        savedEvent.setTitle("New Title");
+        EventRequest req = new EventRequest();
+        req.setTitle("New");
+        req.setDescription("Desc");
+        LocalDateTime date = LocalDateTime.now().plusDays(5);
+        req.setDate(date);
+        req.setLocation("NewLoc");
+        req.setCapacity(20);
+        req.setOrganizer("Org");
 
-        when(repository.findById(1L)).thenReturn(Optional.of(existing));
-        when(repository.save(any(Event.class))).thenReturn(savedEvent);
+        Event saved = new Event();
+        saved.setId(id);
+        saved.setTitle("New");
+        saved.setDescription("Desc");
+        saved.setDate(date);
+        saved.setLocation("NewLoc");
+        saved.setCapacity(20);
+        saved.setOrganizer("Org");
+        saved.setCancelled(false);
 
-        EventDTO dto = eventService.updateEvent(1L, request);
+        when(eventRepository.save(any(Event.class))).thenReturn(saved);
 
-        assertThat(dto.getTitle()).isEqualTo("New Title");
+        EventDTO dto = eventService.updateEvent(id, req);
 
-        verify(repository, times(1)).findById(1L);
-        verify(repository, times(1)).save(any(Event.class));
+        // Verify entity updated and saved
+        ArgumentCaptor<Event> captor = ArgumentCaptor.forClass(Event.class);
+        verify(eventRepository).save(captor.capture());
+        Event toSave = captor.getValue();
+        assertThat(toSave.getTitle()).isEqualTo("New");
+        assertThat(toSave.getCapacity()).isEqualTo(20);
+
+        // Verify publisher called
+        ArgumentCaptor<EventUpdated> updatedCaptor = ArgumentCaptor.forClass(EventUpdated.class);
+        verify(eventPublisher).publishEventUpdated(updatedCaptor.capture());
+        EventUpdated published = updatedCaptor.getValue();
+        assertThat(published.getEventId()).isEqualTo(id);
+        assertThat(published.getCapacity()).isEqualTo(20);
+
+        // DTO mapping
+        assertThat(dto.getId()).isEqualTo(id);
+        assertThat(dto.getTitle()).isEqualTo("New");
+        assertThat(dto.getCapacity()).isEqualTo(20);
     }
 
     @Test
-    void updateEvent_ShouldThrow_WhenNotFound() {
-        EventRequest request = new EventRequest();
-        when(repository.findById(1L)).thenReturn(Optional.empty());
+    void updateEvent_ShouldThrowRuntime_WhenNotFound() {
+        Long id = 3L;
+        EventRequest req = new EventRequest();
+        req.setTitle("X");
 
-        assertThrows(RuntimeException.class, () -> eventService.updateEvent(1L, request));
+        when(eventRepository.findById(id)).thenReturn(Optional.empty());
 
-        verify(repository, times(1)).findById(1L);
-        verify(repository, never()).save(any(Event.class));
+        assertThatThrownBy(() -> eventService.updateEvent(id, req))
+                .isInstanceOf(RuntimeException.class)
+                .hasMessage("Event not found");
+
+        verify(eventRepository, never()).save(any());
+        verify(eventPublisher, never()).publishEventUpdated(any());
     }
 
+    // ---------- cancelEvent ----------
+
     @Test
-    void cancelEvent_ShouldSetCancelledTrue_WhenFound() {
+    void cancelEvent_ShouldSetCancelledAndPublishCancelled_WhenFound() {
+        Long id = 4L;
         Event existing = new Event();
-        existing.setId(1L);
+        existing.setId(id);
         existing.setCancelled(false);
+        when(eventRepository.findById(id)).thenReturn(Optional.of(existing));
 
-        when(repository.findById(1L)).thenReturn(Optional.of(existing));
-        when(repository.save(any(Event.class))).thenReturn(existing);
+        Event saved = new Event();
+        saved.setId(id);
+        saved.setCancelled(true);
+        when(eventRepository.save(any(Event.class))).thenReturn(saved);
 
-        // Call the method (no return value)
-        eventService.cancelEvent(1L);
+        EventDTO dto = eventService.cancelEvent(id);
 
-        // Verify that cancelled was set and save was called
-        assertThat(existing.getCancelled()).isTrue();
+        // Verify save with cancelled = true
+        ArgumentCaptor<Event> captor = ArgumentCaptor.forClass(Event.class);
+        verify(eventRepository).save(captor.capture());
+        Event toSave = captor.getValue();
+        assertThat(toSave.isCancelled()).isTrue();
 
-        verify(repository, times(1)).findById(1L);
-        verify(repository, times(1)).save(existing);
+        // Verify publisher called
+        ArgumentCaptor<EventCancelled> cancelledCaptor = ArgumentCaptor.forClass(EventCancelled.class);
+        verify(eventPublisher).publishEventCancelled(cancelledCaptor.capture());
+        EventCancelled published = cancelledCaptor.getValue();
+        assertThat(published.getEventId()).isEqualTo(id);
+
+        // DTO mapping
+        assertThat(dto.getId()).isEqualTo(id);
+        assertThat(dto.getCancelled()).isTrue();
     }
 
     @Test
-    void cancelEvent_ShouldThrow_WhenNotFound() {
-        when(repository.findById(1L)).thenReturn(Optional.empty());
+    void cancelEvent_ShouldThrowNotFound_WhenMissing() {
+        Long id = 4L;
+        when(eventRepository.findById(id)).thenReturn(Optional.empty());
 
-        assertThrows(RuntimeException.class, () -> eventService.cancelEvent(1L));
+        assertThatThrownBy(() -> eventService.cancelEvent(id))
+                .isInstanceOf(ResponseStatusException.class)
+                .satisfies(ex -> assertThat(((ResponseStatusException) ex).getStatusCode())
+                        .isEqualTo(HttpStatus.NOT_FOUND));
 
-        verify(repository, times(1)).findById(1L);
-        verify(repository, never()).save(any(Event.class));
+        verify(eventRepository, never()).save(any());
+        verify(eventPublisher, never()).publishEventCancelled(any());
     }
 }

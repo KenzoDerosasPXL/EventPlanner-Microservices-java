@@ -12,6 +12,7 @@
         <module>registrationservice</module>
         <module>discovery-service</module>
         <module>gateway-service</module>
+        <module>common-events</module>
     </modules>
 
     <parent>

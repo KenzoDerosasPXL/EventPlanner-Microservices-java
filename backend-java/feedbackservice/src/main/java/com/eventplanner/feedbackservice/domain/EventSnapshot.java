@@ -10,4 +10,5 @@ public class EventSnapshot {
 
     @Id
     private Long eventId;
+
 }

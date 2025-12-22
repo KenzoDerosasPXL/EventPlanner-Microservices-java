@@ -1,6 +1,6 @@
 package com.eventplanner.registrationservice.config;
 
-import com.eventplanner.eventservice.api.dto.EventDTO;
+import com.eventplanner.common.EventDTO;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
