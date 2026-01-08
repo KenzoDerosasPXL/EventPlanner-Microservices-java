@@ -4,6 +4,8 @@ import com.eventplanner.feedbackservice.domain.EventSnapshot;
 import com.eventplanner.feedbackservice.repository.EventSnapshotRepository;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
+
 @Service
 public class EventSnapshotService {
 
@@ -13,11 +15,18 @@ public class EventSnapshotService {
         this.repository = repository;
     }
 
-    public void addEvent(Long eventId) {
-        repository.findById(eventId).orElseGet(() -> {
-            EventSnapshot snapshot = new EventSnapshot();
-            snapshot.setEventId(eventId);
-            return repository.save(snapshot);
+    public void addEvent(Long eventId, LocalDateTime eventDate, boolean cancelled) {
+        EventSnapshot snapshot = repository.findById(eventId).orElse(new EventSnapshot());
+        snapshot.setEventId(eventId);
+        snapshot.setEventDate(eventDate);
+        snapshot.setCancelled(cancelled);
+        repository.save(snapshot);
+    }
+
+    public void markCancelled(Long eventId) {
+        repository.findById(eventId).ifPresent(snapshot -> {
+            snapshot.setCancelled(true);
+            repository.save(snapshot);
         });
     }
 

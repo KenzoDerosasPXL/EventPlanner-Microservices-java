@@ -15,6 +15,8 @@ export class EventFeedbackComponent implements OnInit {
   @Input({ required: true }) eventId!: number;
   @Input() showList = true;
   @Input() canAdd = false;
+  @Input() eventDate?: string;
+  @Input() isCancelled = false;
 
   private readonly feedbackService = inject(FeedbackService);
   private readonly auth = inject(AuthService);
@@ -25,6 +27,16 @@ export class EventFeedbackComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadFeedback();
+  }
+
+  // Helper om te checken of we in de toekomst zitten
+  get canUserProvideFeedback(): boolean {
+    if (!this.canAdd || this.isCancelled || !this.eventDate) {
+      return false;
+    }
+    const eventTime = new Date(this.eventDate).getTime();
+    const now = new Date().getTime();
+    return now > eventTime;
   }
 
   private loadFeedback(): void {

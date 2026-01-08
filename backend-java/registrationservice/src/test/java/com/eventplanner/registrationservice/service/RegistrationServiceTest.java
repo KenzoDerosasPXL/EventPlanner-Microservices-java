@@ -63,6 +63,7 @@ class RegistrationServiceTest {
         eventDTO.setId(eventId);
         eventDTO.setCapacity(100);
         eventDTO.setCancelled(false);
+        eventDTO.setDate(LocalDateTime.now().plusMonths(1));
         when(eventClient.getEventById(eventId)).thenReturn(eventDTO);
 
         when(registrationRepository.countByEventIdAndCanceledFalse(eventId)).thenReturn(5L);
@@ -173,6 +174,7 @@ class RegistrationServiceTest {
         eventDTO.setId(eventId);
         eventDTO.setCapacity(100);
         eventDTO.setCancelled(true);
+        eventDTO.setDate(LocalDateTime.now().plusDays(1));
         when(eventClient.getEventById(eventId)).thenReturn(eventDTO);
 
         assertThatThrownBy(() -> registrationService.createRegistration(request))
@@ -198,6 +200,7 @@ class RegistrationServiceTest {
         eventDTO.setId(eventId);
         eventDTO.setCapacity(10);
         eventDTO.setCancelled(false);
+        eventDTO.setDate(LocalDateTime.now().plusDays(1));
         when(eventClient.getEventById(eventId)).thenReturn(eventDTO);
 
         when(registrationRepository.countByEventIdAndCanceledFalse(eventId)).thenReturn(10L);
@@ -432,5 +435,30 @@ class RegistrationServiceTest {
 
         assertThat(status.registered()).isFalse();
         assertThat(status.registrationId()).isNull();
+    }
+
+    @Test
+    void createRegistration_ShouldThrowBadRequest_WhenEventIsInPast() {
+        Long eventId = 1L;
+        RegistrationRequest request = new RegistrationRequest();
+        request.setEmail("john@example.com");
+        request.setEventId(eventId);
+
+        when(registrationRepository.existsByEmailAndEventIdAndCanceledFalse("john@example.com", eventId))
+                .thenReturn(false);
+
+        // Maak een event aan met een datum in het verleden
+        EventDTO eventDTO = new EventDTO();
+        eventDTO.setId(eventId);
+        eventDTO.setDate(LocalDateTime.now().minusDays(1)); // Gisteren
+        eventDTO.setCancelled(false);
+
+        when(eventClient.getEventById(eventId)).thenReturn(eventDTO);
+
+        assertThatThrownBy(() -> registrationService.createRegistration(request))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Registration failed: This event already took place");
+
+        verify(registrationRepository, never()).save(any());
     }
 }

@@ -110,18 +110,20 @@
       <!-- Feedback (US8: only ORGANISATOR can see all feedback) -->
       <!-- Feedback -->
       @if (auth.role() === 'ORGANISATOR') {
-        <!-- US8: organiser can see all feedback, no add form -->
         <app-event-feedback
           [eventId]="event.id"
           [showList]="true"
           [canAdd]="false"
+          [eventDate]="event.date"
+          [isCancelled]="event.cancelled"
         ></app-event-feedback>
       } @else if (auth.role() === 'MEDEWERKER') {
-        <!-- US7: medewerker can give feedback, but does not see all feedback -->
         <app-event-feedback
           [eventId]="event.id"
           [showList]="false"
           [canAdd]="true"
+          [eventDate]="event.date"
+          [isCancelled]="event.cancelled"
         ></app-event-feedback>
       }
     </div>

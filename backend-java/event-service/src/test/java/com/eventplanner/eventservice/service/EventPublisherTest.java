@@ -10,6 +10,8 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.kafka.core.KafkaTemplate;
 
+import java.time.LocalDateTime;
+
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.same;
 import static org.mockito.Mockito.times;
@@ -26,7 +28,8 @@ class EventPublisherTest {
 
     @Test
     void publishEventCreated_ShouldSendToCorrectTopic() {
-        EventCreated event = new EventCreated(1L, 50);
+        // Voeg een datum toe als derde argument
+        EventCreated event = new EventCreated(1L, 50, LocalDateTime.now().plusDays(1));
 
         eventPublisher.publishEventCreated(event);
 
@@ -36,7 +39,8 @@ class EventPublisherTest {
 
     @Test
     void publishEventUpdated_ShouldSendToCorrectTopic() {
-        EventUpdated event = new EventUpdated(2L, 100);
+        // Voeg een datum toe als derde argument
+        EventUpdated event = new EventUpdated(2L, 100, LocalDateTime.now().plusDays(2));
 
         eventPublisher.publishEventUpdated(event);
 

@@ -18,15 +18,17 @@ public class EventProcessor {
 
     @KafkaListener(topics = "event-created")
     public void onEventCreated(EventCreated msg) {
-        snapshotService.addEvent(msg.getEventId());
+        snapshotService.addEvent(msg.getEventId(), msg.getEventDate(), false);
     }
 
     @KafkaListener(topics = "event-updated")
     public void onEventUpdated(EventUpdated msg) {
+        snapshotService.addEvent(msg.getEventId(), msg.getEventDate(), false);
     }
 
     @KafkaListener(topics = "event-cancelled")
     public void onEventCancelled(EventCancelled msg) {
+        snapshotService.markCancelled(msg.getEventId());
     }
 }
 

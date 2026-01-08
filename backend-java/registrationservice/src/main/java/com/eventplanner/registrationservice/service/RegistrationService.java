@@ -67,6 +67,13 @@ public class RegistrationService {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Error fetching event");
         }
 
+        // DATUM CHECK: Mag niet registreren voor events in het verleden
+        if (event.getDate() != null && event.getDate().isBefore(LocalDateTime.now())) {
+            throw new IllegalArgumentException(
+                    "Registration failed: This event already took place on " + event.getDate()
+            );
+        }
+
         if (event.getCancelled()) {
             throw new IllegalArgumentException("Cannot register for a cancelled event");
         }

@@ -9,6 +9,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.time.LocalDateTime;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -26,30 +27,43 @@ class EventSnapshotServiceTest {
     @Test
     void addEvent_ShouldCreateSnapshot_WhenNotExisting() {
         Long eventId = 1L;
+        LocalDateTime eventDate = LocalDateTime.now().plusDays(1);
+        boolean cancelled = false; // Nieuwe testwaarde
 
         when(snapshotRepository.findById(eventId)).thenReturn(Optional.empty());
 
-        eventSnapshotService.addEvent(eventId);
+        eventSnapshotService.addEvent(eventId, eventDate, cancelled);
 
         ArgumentCaptor<EventSnapshot> captor = ArgumentCaptor.forClass(EventSnapshot.class);
         verify(snapshotRepository, times(1)).save(captor.capture());
 
         EventSnapshot saved = captor.getValue();
         assertThat(saved.getEventId()).isEqualTo(eventId);
+        assertThat(saved.getEventDate()).isEqualTo(eventDate);
+        assertThat(saved.isCancelled()).isEqualTo(cancelled); // Verifieer ook de status!
     }
 
     @Test
-    void addEvent_ShouldNotCreateNewSnapshot_WhenAlreadyExists() {
+    void addEvent_ShouldUpdateSnapshot_WhenAlreadyExists() {
         Long eventId = 2L;
+        LocalDateTime newDate = LocalDateTime.now().plusDays(2);
+        boolean newCancelledStatus = true; // Test een update naar 'cancelled'
+
         EventSnapshot existing = new EventSnapshot();
         existing.setEventId(eventId);
+        existing.setEventDate(LocalDateTime.now());
+        existing.setCancelled(false);
 
         when(snapshotRepository.findById(eventId)).thenReturn(Optional.of(existing));
 
-        eventSnapshotService.addEvent(eventId);
+        eventSnapshotService.addEvent(eventId, newDate, newCancelledStatus);
 
-        // save should never be called because snapshot already exists
-        verify(snapshotRepository, never()).save(any(EventSnapshot.class));
+        ArgumentCaptor<EventSnapshot> captor = ArgumentCaptor.forClass(EventSnapshot.class);
+        verify(snapshotRepository, times(1)).save(captor.capture());
+
+        EventSnapshot updated = captor.getValue();
+        assertThat(updated.getEventDate()).isEqualTo(newDate);
+        assertThat(updated.isCancelled()).isTrue();
     }
 
     @Test

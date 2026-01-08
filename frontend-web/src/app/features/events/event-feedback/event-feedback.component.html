@@ -3,7 +3,6 @@
     Feedback
   </h3>
 
-  <!-- List of feedback (visible only when showList = true) -->
   @if (showList) {
     @if (feedbackList.length === 0) {
       <p class="text-sm text-slate-500">
@@ -25,32 +24,48 @@
     }
   }
 
-  <!-- Add feedback form (visible only when canAdd = true) -->
   @if (canAdd) {
-    <div class="space-y-2">
-      <label
-        for="feedbackComment"
-        class="block text-xs font-medium text-slate-700"
-      >
-        Add your feedback
-      </label>
-      <textarea
-        id="feedbackComment"
-        rows="3"
-        [(ngModel)]="newFeedbackComment"
-        class="block w-full rounded-md border-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm"
-        placeholder="Share your experience..."
-      ></textarea>
-      @if (feedbackError) {
-        <p class="text-xs text-red-600">{{ feedbackError }}</p>
-      }
-      <button
-        type="button"
-        (click)="onAddFeedback()"
-        class="inline-flex items-center rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-indigo-500"
-      >
-        Submit feedback
-      </button>
-    </div>
+
+    @if (isCancelled) {
+      <div class="rounded-md bg-red-50 p-3 border border-red-100">
+        <p class="text-xs text-red-700">
+          Feedback is not available because this event was cancelled.
+        </p>
+      </div>
+    } @else if (!canUserProvideFeedback) {
+      <div class="rounded-md bg-amber-50 p-3 border border-amber-100">
+        <p class="text-xs text-amber-700">
+          You can share your experience after the event has taken place.
+        </p>
+      </div>
+    } @else {
+      <div class="space-y-2">
+        <label
+          for="feedbackComment"
+          class="block text-xs font-medium text-slate-700"
+        >
+          Add your feedback
+        </label>
+        <textarea
+          id="feedbackComment"
+          rows="3"
+          [(ngModel)]="newFeedbackComment"
+          class="block w-full rounded-md border-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm"
+          placeholder="Share your experience..."
+        ></textarea>
+
+        @if (feedbackError) {
+          <p class="text-xs text-red-600">{{ feedbackError }}</p>
+        }
+
+        <button
+          type="button"
+          (click)="onAddFeedback()"
+          class="inline-flex items-center rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-indigo-500"
+        >
+          Submit feedback
+        </button>
+      </div>
+    }
   }
 </div>

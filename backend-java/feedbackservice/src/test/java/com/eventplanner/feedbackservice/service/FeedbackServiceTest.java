@@ -11,7 +11,10 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
 
@@ -37,9 +40,10 @@ class FeedbackServiceTest {
         String author = "John";
         String comment = "Great event!";
 
-        // Event exists in snapshot (only eventId is needed here)
         EventSnapshot snapshot = new EventSnapshot();
         snapshot.setEventId(eventId);
+        snapshot.setEventDate(LocalDateTime.now().minusDays(1));
+        snapshot.setCancelled(false);
         when(snapshotService.get(eventId)).thenReturn(snapshot);
 
         Feedback saved = new Feedback(eventId, author, comment);
@@ -112,5 +116,56 @@ class FeedbackServiceTest {
         List<FeedbackDTO> result = feedbackService.getFeedbackForEvent(eventId);
 
         assertThat(result).isEmpty();
+    }
+
+    @Test
+    void addFeedback_ShouldThrowBadRequest_WhenEventIsCancelled() {
+        Long eventId = 5L;
+        EventSnapshot snapshot = new EventSnapshot();
+        snapshot.setEventId(eventId);
+        snapshot.setEventDate(LocalDateTime.now().minusDays(1)); // Datum in verleden
+        snapshot.setCancelled(true); // MAAR geannuleerd
+
+        when(snapshotService.get(eventId)).thenReturn(snapshot);
+
+        assertThatThrownBy(() -> feedbackService.addFeedback(eventId, "John", "Nice"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("geannuleerd");
+
+        verify(feedbackRepository, never()).save(any());
+    }
+
+    @Test
+    void addFeedback_ShouldThrowBadRequest_WhenEventIsInFuture() {
+        Long eventId = 6L;
+        EventSnapshot snapshot = new EventSnapshot();
+        snapshot.setEventId(eventId);
+        snapshot.setEventDate(LocalDateTime.now().plusDays(1)); // Datum in de toekomst
+        snapshot.setCancelled(false);
+
+        when(snapshotService.get(eventId)).thenReturn(snapshot);
+
+        assertThatThrownBy(() -> feedbackService.addFeedback(eventId, "John", "Too early"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("pas mogelijk nadat het event heeft plaatsgevonden");
+
+        verify(feedbackRepository, never()).save(any());
+    }
+
+    @Test
+    void addFeedback_ShouldSucceed_WhenEventIsInPastAndNotCancelled() {
+        Long eventId = 7L;
+        EventSnapshot snapshot = new EventSnapshot();
+        snapshot.setEventId(eventId);
+        snapshot.setEventDate(LocalDateTime.now().minusHours(1)); // In het verleden
+        snapshot.setCancelled(false);
+
+        when(snapshotService.get(eventId)).thenReturn(snapshot);
+        when(feedbackRepository.save(any(Feedback.class))).thenAnswer(i -> i.getArguments()[0]);
+
+        assertThatCode(() -> feedbackService.addFeedback(eventId, "John", "Perfect timing"))
+                .doesNotThrowAnyException();
+
+        verify(feedbackRepository, times(1)).save(any());
     }
 }

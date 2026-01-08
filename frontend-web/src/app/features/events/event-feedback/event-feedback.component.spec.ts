@@ -168,4 +168,23 @@ describe('EventFeedbackComponent', () => {
 
     expect(component.feedbackError).toBe('Failed to submit feedback.');
   });
+
+  it('should not show feedback form if event date is in the future', () => {
+    const fixture = TestBed.createComponent(EventFeedbackComponent);
+    const component = fixture.componentInstance;
+
+    component.canAdd = true;
+    component.isCancelled = false;
+    // Zet datum op morgen
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    component.eventDate = tomorrow.toISOString();
+
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(component.canUserProvideFeedback).toBeFalse();
+    expect(compiled.textContent).toContain('You can share your experience after the event has taken place');
+    expect(compiled.querySelector('textarea')).toBeNull();
+  });
 });

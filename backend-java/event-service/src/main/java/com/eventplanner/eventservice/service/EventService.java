@@ -57,7 +57,7 @@ public class EventService {
         Event saved = repository.save(event);
 
         // Publish event-created
-        publisher.publishEventCreated(new EventCreated(saved.getId(), saved.getCapacity()));
+        publisher.publishEventCreated(new EventCreated(saved.getId(), saved.getCapacity(), event.getDate()));
 
         return mapEventToDTO(saved);
     }
@@ -89,7 +89,7 @@ public class EventService {
                     Event saved = repository.save(event);
 
                     // Publish event-updated
-                    publisher.publishEventUpdated(new EventUpdated(saved.getId(), saved.getCapacity()));
+                    publisher.publishEventUpdated(new EventUpdated(saved.getId(), saved.getCapacity(), event.getDate()));
 
                     return mapEventToDTO(saved);
                 })
