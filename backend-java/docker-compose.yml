@@ -25,6 +25,8 @@ services:
       dockerfile: Dockerfile
     ports:
       - "8888:8888"
+    volumes:
+      - ./logs/config:/app/logs
     healthcheck:
       test: [ "CMD", "wget", "-qO-", "http://localhost:8888/actuator/health" ]
       interval: 10s
@@ -37,6 +39,8 @@ services:
       dockerfile: Dockerfile
     ports:
       - "8061:8061"
+    volumes:
+      - ./logs/discovery:/app/logs
     depends_on:
       config-service:
         condition: service_healthy
@@ -47,6 +51,8 @@ services:
       dockerfile: Dockerfile
     ports:
       - "8081:8081"
+    volumes:
+      - ./logs/event:/app/logs
     depends_on:
       - discovery-service
       - kafka
@@ -57,6 +63,8 @@ services:
       dockerfile: Dockerfile
     ports:
       - "8082:8082"
+    volumes:
+      - ./logs/registration:/app/logs
     depends_on:
       - discovery-service
       - event-service
@@ -68,6 +76,8 @@ services:
       dockerfile: Dockerfile
     ports:
       - "8083:8083"
+    volumes:
+      - ./logs/feedback:/app/logs
     depends_on:
       - discovery-service
       - kafka
@@ -78,5 +88,7 @@ services:
       dockerfile: Dockerfile
     ports:
       - "8084:8084"
+    volumes:
+      - ./logs/gateway:/app/logs
     depends_on:
       - discovery-service
